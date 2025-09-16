@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+  <property name="APP_NAME" value="${spring.application.name:-spring-elk-demo}"/>
+  <property name="LOGSTASH_HOST" value="${LOGSTASH_HOST:-localhost}"/>
+  <property name="LOGSTASH_PORT" value="${LOGSTASH_PORT:-5000}"/>
+
+  <!-- Console appender for local readability -->
+  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <!-- JSON to Logstash over TCP -->
+  <appender name="LOGSTASH" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
+    <destination>${LOGSTASH_HOST}:${LOGSTASH_PORT}</destination>
+    <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+      <providers>
+        <timestamp/>
+        <version/>
+        <loggerName/>
+        <threadName/>
+        <logLevel/>
+        <message/>
+        <stackTrace/>
+        <mdc/>
+        <context/>
+        <arguments/>
+        <pattern>
+          <pattern>
+            {
+              "app_name":"${APP_NAME}"
+            }
+          </pattern>
+        </pattern>
+      </providers>
+    </encoder>
+    <keepAliveDuration>5 minutes</keepAliveDuration>
+    <reconnectionDelay>3 seconds</reconnectionDelay>
+  </appender>
+
+  <root level="INFO">
+    <appender-ref ref="STDOUT"/>
+    <appender-ref ref="LOGSTASH"/>
+  </root>
+</configuration>
